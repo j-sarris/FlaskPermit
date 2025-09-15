@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block head %}
+<title>Αναζήτηση Αδειών</title>
+{% endblock %}
+
+{% block heading_title %}
+<div class="mt-4 mb-4 text-center">
+  <h1> Αναζήτηση Αδειών</h1>
+</div>
+{% endblock %}
+
+{% block body %}
+  
+<form action="#" method="POST">
+
+    {{ form.csrf_token() }}
+
+    <div class="form-group col-md-4 mb-3">
+        {{form.emp_name.label(class="form-label")}}
+        {{form.emp_name(class="form-control")}}      
+    </div>
+    
+    <div class="form-group col-md-4 mb-3">
+        {{form.type_permit.label(class="form-label")}}
+        {{form.type_permit(class="form-control")}}
+    </div>
+
+    <div class="row">
+        <div class="form-group col-md-2">
+            {{form.from_date.label(class="form-label")}}
+            {{form.from_date(type='Date', class="form-control")}}
+        </div>
+                
+        <div class="form-group col-md-2">
+            {{form.until_date.label(class="form-label")}}
+            {{form.until_date(type='Date', class="form-control")}}
+        </div>
+    </div>              
+    
+    <div class="mt-4 mb-4">
+        {{ form.submit(class="btn btn-outline-dark") }}
+    </div>   
+</form>
+
+<div class="mt-5 mb-4"  >
+    <table class="table table-striped">
+        <thead class="thead-dark">
+            <tr>
+            <th scope="col">Επώνυμο</th>
+            <th scope="col">Όνομα</th>
+            <th scope="col">Άδεια</th>
+            <th scope="col">Από</th>
+            <th scope="col">Έως</th>
+            <th scope="col">Ημέρες</th>
+            <th scope="col"></th>
+            </tr>
+        </thead>
+        
+        <tbody>
+
+        {% for row in permits %}
+            <tr>
+                <td scope="row">{{row[2]}}</td>
+                <td>{{row[1]}}</td>
+                <td>{{row[13]}}</td>
+                <td>{{row[10]}}</td>
+                <td>{{row[11]}}</td>
+                <td>{{row[12]}}</td>
+                <td>
+                    <!-- <a href="#" class="btn btn-warning btn-xs" data-bs-toggle="modal" data-bs-target="#modaledit{{row.0}}">Επεξεργασία</a> -->
+                    <button type="button" class="btn" data-bs-toggle="modal" data-bs-target="#modaledit{{row.1}}"><img src="{{url_for('static', filename='images/edit.png')}}" height="24px" width="24px"></button>          
+                    <a href="{{url_for('delete_declared_perm', perm_id=row.9)}}" class="btn" onclick="return confirm('Είστε σίγουροι για τη διαγραφή?')"><img src="{{url_for('static', filename='images/trash.png')}}" height="24px" width="24px"></a>         
+                </td>
+            </tr>   
+            
+
+            <!-- The Edit Modal  -->
+            <div class="modal fade" id="modaledit{{row.1}}">
+                <div class="modal-dialog">
+                  <div class="modal-content">
+  
+                    <!-- Modal Header -->
+                    <div class="modal-header">
+                      <h4 class="modal-title">Άδεια</h4>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+  
+                    <!-- Modal body -->
+                    <div class="modal-body">
+                      <form action="{{url_for('update_declared_perm')}}" method="POST">
+  
+                          <div class="form-group mb-3">
+                            <label class="mb-2">Άδεια:</label>
+                            <input type="hidden" name="id" value="{{row.9}}">
+                            <input type="text" disabled class="form-control" name="adeia_name" value="{{row.13}}">
+                          </div>
+
+                          <div class="form-group mb-3">
+                            <label class="mb-2">Από:</label>
+                            <input type="text" class="form-control" name="adeia_from" value="{{row.10}}">
+                          </div>
+
+                          <div class="form-group mb-3">
+                            <label class="mb-2">Έως:</label>
+                            <input type="text" class="form-control" name="adeia_until" value="{{row.11}}">
+                          </div>
+  
+                          <div class="form-group mb-3">
+                            <label class="mb-2">Ημέρες:</label>
+                            <input type="text" class="form-control" name="adeia_days" value="{{row.12}}">
+                          </div>
+  
+                          <div class="form-group mt-4">
+                            <button class="btn btn-outline-dark" type="submit">Ενημέρωση στοιχείων</button>
+                          </div>
+                      </form>
+                    </div>
+  
+                    
+  
+                  </div>
+                </div>
+              </div>
+            
+        {%endfor%}
+
+        </tbody>
+    </table>     
+</div>
+
+<!-- Just to push the footer down  -->
+<div style="height: 250px;">
+    <h3>
+    </h3>
+</div>
+    
+{% endblock %}

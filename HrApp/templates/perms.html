@@ -1,0 +1,291 @@
+{% extends 'base.html' %}
+
+{% block head %}
+<title>Άδειες</title>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+{% endblock %}
+
+{% block heading_title %}
+<div class="mt-4 mb-4 text-center">
+  <h1> Άδειες {{year}}</h1>
+</div>
+{% endblock %}
+
+{% block body %}
+
+<div class="container"  >
+ 
+    <div class="row">
+      <div class="col">
+
+       
+      <form method="POST">
+        {{form.hidden_tag()}}
+        
+        <div class="form-row align-items-center">
+          <div class="form-group col-md-4">
+            {{ form.emp_name.label(class="form-label") }} 
+            {{ form.emp_name(class="form-select") }}   
+          
+            <!-- {{ form.submit(class="btn btn-primary float-end") }} -->
+          </div>
+             
+        </div>
+      </form>
+    
+      </div>
+  </div>
+</div>
+
+<!-- <form>
+  <label for="new-permit-toggle">Toggle Table:</label>
+  <input type="checkbox" id="new-permit-toggle" name="toggle"  {% if new_permit_submit_disabled %} disabled {% endif %}>
+</form> -->
+
+<div class="mb-3">
+  <button type="button" id="new-permit-button" class="btn btn-outline-dark float-end" data-bs-toggle="modal" 
+  data-bs-target="#new_perm_modal" {% if new_permit_submit_disabled %} disabled {% endif %}>Νέα άδεια</button>
+
+   <!--Test button to open newpermit page instead of modal-->
+   <!-- <a href={{url_for('newpermit')}} class="btn btn-success float-end" role="button">Νέα άδεια page</a>   -->
+</div>
+      
+<div class="container py-5">
+  <div class="row">
+    <div class="col">      
+      <table class="table table-striped" id="permits-table">
+        <thead class="thead-dark">
+            <tr>
+              {% if emp_name == '9999'%}
+                <th scope="col">Επώνυμο</th>
+                <th scope="col">Όνομα</th>
+              {% endif %}
+                <th scope="col">Τύπος άδειας</th>
+                <th scope="col">Ημέρες</th>
+                <th scope="col">Υπόλοιπο</th>
+              {% if emp_name != '9999'%}
+                <th scope="col"></th>
+              {% endif %}
+            </tr>
+          </thead>
+          
+          <tbody>
+
+            
+
+            {% for row in dikaioutai %}
+            {% if emp_name != '9999'%}
+              <!-- Show only permits of current year or permits of last year that are transferable   -->
+              {# {%if row.3 >0 %} #}
+                {%if row.4 == year or (row.4 == year-1 and row.5 ==1)  %}
+
+                    <tr>
+                      <th scope="row">{{row.0}} {% if row.4 == year-1 %}({{row.4}}){% endif %}</th>
+                      <td>{{row.1}}</td>
+                      <td>{{row.3}}</td>
+                      <td>
+                        <button type="button" id="new-permit-btn" class="btn" data-bs-toggle="modal" data-bs-target="#declare_perm_modal{{row.6}}"><img src="{{url_for('static', filename='images/add.png')}}" height="24px" width="24px"></button>          
+                        <button type="button" class="btn" data-bs-toggle="modal" data-bs-target="#modify_perm_modal{{row.6}}"><img src="{{url_for('static', filename='images/edit.png')}}" height="24px" width="24px"></button>
+                        <a href="{{url_for('delete_perm', perm_data=row.6)}}" class="btn" onclick="return confirm('Είστε σίγουροι για τη διαγραφή?')"><img src="{{url_for('static', filename='images/trash.png')}}" height="24px" width="24px"></a>
+                      </td>
+                    </tr>
+                {% endif %}
+              {# {% endif %} #}
+
+             {%else%} <!--show permits for all employess. Use different formatting -->
+
+              {# {%if row.6 >0 %} #}
+              {%if row.7 == year or (row.7 == year-1 and row.8 ==1)  %}
+
+                  <tr {% if row.hidden %} style="display: none;" {% endif %}>
+                    <th scope="row">{{row.1}}</th>
+                    <th scope="row">{{row.2}}</th>
+                    <td>{{row.3}} {% if row.7 == year-1 %}({{row.7}}){% endif %}</td>
+                    <td>{{row.4}}</td>
+                    <td>{{row.6}}</td>
+                    <!-- DO NOT SHOW BUTTONS WHEN LISTING ALL PERMITS <td>
+                      <button type="button" id="new_permit_btn" class="btn" data-bs-toggle="modal" data-bs-target="#declare_perm_modal{{row.6}}">
+                        <img src="{{url_for('static', filename='images/add.png')}}" height="24px" width="24px"></button>          
+                      <a href="{{url_for('delete_perm', perm_data=row.8)}}" class="btn" onclick="return confirm('Είστε σίγουροι για τη διαγραφή?')">
+                        <img src="{{url_for('static', filename='images/trash.png')}}" height="24px" width="24px"></a>
+                       <a href="/modify_perm/{{row.6}}" class="btn btn-success btn-xs"> Τροποποίηση</a> -->
+                      <!-- <button type="button" class="btn btn-success btn-xs" data-bs-toggle="modal" data-bs-target="#modify_perm_modal{{row.6}}">Τροποποίηση</button> 
+                    </td> -->
+                  </tr>
+              {% endif %}
+            {# {% endif %} #}
+
+
+
+            {% endif %}
+           
+
+            <!-- The Modal declare_perm_modal -->
+            <div class="modal fade" id="declare_perm_modal{{row.6}}">
+              <div class="modal-dialog">
+                <div class="modal-content">
+
+                  <!-- Modal Header  -->
+                  <div class="modal-header">
+                    <h4 class="modal-title">Καταχώριση άδειας</h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                  </div>
+
+                  <!-- Modal body -->
+                  <div class="modal-body">
+                    <form action="{{url_for('declare_perm', idemploy=emp_name, idadeia=row.7)}}" method="POST">
+
+                      {{ dpform.csrf_token() }}
+
+                      {{ dpform.year(value=row.4) }}
+                  
+                      <div class="form-group col-md-6 mb-3">
+                          {{dpform.type_permit.label(class="form-label")}}
+                          {{dpform.type_permit(class="form-control", value=row.0)}}
+                      </div>
+                  
+                      <div class="row">
+                          <div class="form-group col-md-5">
+                              {{dpform.from_date.label(class="form-label")}}
+                              {{dpform.from_date(type='Date', class="form-control")}}
+                          </div>
+                                  
+                          <div class="form-group col-md-5">
+                              {{dpform.until_date.label(class="form-label")}}
+                              {{dpform.until_date(type='Date', class="form-control")}}
+                          </div>
+                      </div>    
+                      
+                      <div class="form-group col-md-4 mt-3 mb-3">
+                        {{dpform.num_days.label(class="form-label")}}
+                        {{dpform.num_days(class="form-control")}}
+                    </div>
+                      
+                      <div class="mt-4">
+                        {{ dpform.submit(class="btn btn-outline-dark") }}
+                      </div>   
+                  </form>    
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- The Modal modify_perm_modal -->
+            <div class="modal fade" id="modify_perm_modal{{row.6}}">
+              <div class="modal-dialog">
+                <div class="modal-content">
+
+                  <!-- Modal Header  -->
+                  <div class="modal-header">
+                    <h4 class="modal-title">Τροποποίηση άδειας</h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                  </div>
+
+                  <!-- Modal body -->
+                  <div class="modal-body">
+                    <form action="{{url_for('modify_perm')}}" method="POST">
+
+                      <div class="form-group mb-3">
+                        <label class="mb-2">Άδεια:</label>
+                        <input type="hidden" name="id" value="{{row.6}}">
+                        <input type="text" disabled class="form-control" name="adeia_name" value="{{row.0}}">
+                      </div>
+
+                      <div class="form-group mb-3">
+                        <label class="mb-2">Ημέρες:</label>
+                        <input type="text" class="form-control" name="adeia_days" value="{{row.1}}">
+                      </div>
+
+                      <div class="form-group mt-4">
+                        <button class="btn btn-outline-dark" type="submit">Ενημέρωση στοιχείων</button>
+                      </div>
+                    
+                    </form>    
+                  </div>
+                </div>
+              </div>
+            </div>
+            {%endfor%}
+            
+          </tbody>
+        </table>
+
+    </div>
+  </div>
+</div>
+</div>
+
+
+<!-- The Modal new_perm_modal -->
+<div class="modal fade" id="new_perm_modal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+       <!-- Modal Header  -->
+      <div class="modal-header">
+        <h4 class="modal-title">Εισαγωγή νέας άδειας</h4>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+       <!-- Modal body -->
+      <div class="modal-body">
+        <form action="{{url_for('newpermit')}}" method="POST">
+          {{sform.hidden_tag()}}
+          <br> 
+          {{ sform.type_permit.label(class="form-label") }} 
+          {{ sform.type_permit(class="form-select") }} 
+          <br>
+          {{ sform.num_days.label(class="form-label") }} 
+          {{ sform.num_days(class="form-control") }} 
+          <br>
+          {{ sform.submit(class="btn btn-outline-dark") }}
+        
+        </form>    
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+  // Get a reference to the select element
+  var selectElement = document.getElementById("{{ form.emp_name.id }}");
+
+  // Listen for the "change" event
+  selectElement.addEventListener("change", function() {
+    // Submit the form
+   
+    this.form.submit();
+
+    var selectedOption = $(this).val();
+    console.log(selectedOption);
+    if (selectedOption === '9999') {
+      console.log("einai");
+      $('#new-permit-button').prop('disabled', true);
+      $('#new-permit-toggle').prop('disabled', false);
+    } else {
+      $('#new-permit-button').prop('disabled', false);
+      $('#new-permit-toggle').prop('disabled', true);
+      console.log("den einai");
+    }
+  });
+  </script>
+
+<script>
+  $(document).ready(function() {
+      $('#new-permit-toggle').on('change', function() {
+          var isChecked = $(this).is(':checked');
+          $('#permits-table tr').each(function() {
+              var name = $(this).find('td:first').text();
+              console.log(name);
+              if (name == 'Δικαστική' && isChecked) {
+                  $(this).hide();
+              } else {
+                  $(this).show();
+              }
+          });
+      });
+  });
+</script>
+
+{% endblock %}

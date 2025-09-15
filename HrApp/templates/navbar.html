@@ -1,0 +1,42 @@
+<nav class="navbar sticky-top navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="{{url_for('index')}}">Αρχική</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarSupportedContent">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link" href="{{url_for('manage_emp')}}">Προσωπικό</a>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              Άδειες
+            </a>
+            <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+              <li><a class="dropdown-item" href="{{url_for('manage_perm')}}">Υπόλοιπο - Καταχώριση</a></li>
+              <li><a class="dropdown-item" href="{{url_for('search_perm')}}">Αναζήτηση</a></li>
+            </ul>
+            
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{url_for('day_perm')}}">Ημερήσιες Απουσίες</a>
+          </li>
+
+        </ul>
+          <ul class="nav navbar-nav navbar-right">
+            {% if 'loggedin' not in session:%}
+              <li class="nav-item">
+                <a class="nav-link" href="{{url_for('login')}}">Σύνδεση</a>
+              </li>
+            {% endif %}
+
+            {% if 'loggedin' in session:%}
+              <li class="nav-item">
+                <a class="nav-link" href="{{url_for('logout')}}">Αποσύνδεση</a>
+              </li>
+            {% endif %}
+          </ul>
+      </div>
+    </div>
+  </nav>

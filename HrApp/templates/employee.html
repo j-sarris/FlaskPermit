@@ -1,0 +1,433 @@
+{% extends 'base.html' %}
+
+{% block head %}
+<title>Διαχείριση προσωπικού</title>
+{% endblock %}
+
+
+{% block heading_title %}
+<div class="mt-4 mb-4 text-center">
+  <h1> Προσωπικό</h1>
+</div>
+{% endblock %}
+
+{% block body %}
+
+
+<div class="container">
+
+  <div class="container">
+
+    <div class="row">
+      <div class="col md-12">
+          <!-- <button type="button" class="btn btn-success float-end" data-bs-toggle="modal" 
+          data-bs-target="#newmodal">Νέος Υπάλλήλος</button>  -->
+
+          <!--Test button to open newemployee page instead of modal-->
+          <a href="{{url_for('newemployee')}}" class="btn btn-outline-dark float-end mb-5" role="button">Νέος Υπάλληλος</a>
+          
+          <table class="table table-striped">
+            <thead class="thead-dark">
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Επώνυμο</th>
+                <th scope="col">Όνομα</th>
+                <th scope="col">Email</th>
+                <th scope="col">Κατηγορία</th>
+                <th scope="col">Κλάδος</th>
+                <th scope="col">Τηλέφωνο</th>
+                <th scope="col">Ενέργεια</th>
+              </tr>
+            </thead>
+            
+            <tbody>
+
+            
+            {% for row in employees %}
+
+            <tr>
+              <th scope="row">{{row.0}}</th>
+              <td>{{row.2}}</td>
+              <td>{{row.1}}</td>
+              <td>{{row.3}}</td>
+              <td>{{row.4}}</td>
+              <td>{{row.5}}</td>
+              <td>{{row.6}}</td>
+              <td>                
+                <button type="button" class="btn" data-bs-toggle="modal" data-bs-target="#modaledit{{row.0}}"><img src="{{url_for('static', filename='images/edit.png')}}" height="24px" width="24px"></button>          
+                <a href="{{url_for('delete_emp', am_data=row.0)}}" onclick="return confirm('Είστε σίγουροι για τη διαγραφή?')"><img src="{{url_for('static', filename='images/trash.png')}}" height="24px" width="24px"></button></a> 
+                <!-- <a href="/update_emp/{{row.0}}"> <button class="btn btn-xs"><img src="../static/images/UniversalEditButton3.svg.png" height="28px"></button> </a>-->
+              </td>
+            </tr>          
+
+            <!-- The Edit Modal  -->
+            <div class="modal fade" id="modaledit{{row.0}}">
+              <div class="modal-dialog">
+                <div class="modal-content">
+
+                  <!-- Modal Header -->
+                  <div class="modal-header">
+                    <h4 class="modal-title">Στοιχεία υπαλλήλου</h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                  </div>
+
+                  <!-- Modal body -->
+                  <div class="modal-body">
+                    <form action="{{url_for('update_emp')}}" method="POST">
+
+                        <div class="form-group mb-3">
+                          <label class="mb-2">Όνομα:</label>
+                          <input type="hidden" name="am" value="{{row.0}}">
+                          <input type="text" class="form-control" name="firstname" value="{{row.1}}">
+                        </div>
+
+                        <div class="form-group mb-3">
+                          <label class="mb-2">Επώνυμο:</label>
+                          <input type="text" class="form-control" name="surname" value="{{row.2}}">
+                        </div>
+
+                        <div class="form-group mb-3">
+                          <label class="mb-2">Email:</label>
+                          <input type="text" class="form-control" name="email" value="{{row.3}}">
+                        </div>
+
+                        <div class="form-group mb-3">
+                          <label class="mb-2">Κατηγορία:</label>
+                          <select name="category" class="form-control" value="{{row.4}}">
+                            <option value="Διοικητικός">Διοικητικός</option>
+                            <option value="ΙΔΑΧ">ΙΔΑΧ</option>
+                            <option value="ΙΔΟΧ">ΙΔΟΧ</option>
+                            <option value="ΕΤΕΠ">ΕΤΕΠ</option>
+                          </select>
+
+                          <!-- <input type="text" class="form-control" name="category" value="{{row.4}}"> -->
+                        </div>
+
+                        <div class="form-group mb-3">
+                          <label class="mb-2">Κλάδος:</label>
+                          <input type="text" class="form-control" name="klados" value="{{row.5}}" >
+                        </div>
+
+                        <div class="form-group mb-3">
+                          <label class="mb-2">Τηλέφωνο:</label>
+                          <input type="text" class="form-control" name="telephone" value="{{row.6}}">
+                        </div>                     
+
+                        <div class="form-group mt-4">
+                          <button class="btn btn-outline-dark" type="submit">Ενημέρωση στοιχείων</button>
+                        </div>
+                    </form>
+                  </div>
+
+                  <!-- TAKE THIS TO INCLUDE WTForms
+                     <div class="modal-body">
+                       <form action="{{url_for('manage_emp')}}" method="POST"> 
+                           <form action="/update_emp/{{row.0}}" method="POST">
+                
+                            {{ form.csrf_token() }}
+                           
+                            <div class="mb-3">
+                                {{form.no_mhtroo.label(class="form-label")}}
+                                {{form.no_mhtroo(class="form-control")}}
+                
+                                {% if form.no_mhtroo.errors %}
+                                    <ul class="errors">
+                                        {% for error in form.no_mhtroo.errors%}
+                                            <li class="alert text-danger">
+                                                {{error}}
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                {% endif %}
+                            </div>
+                
+                            <div class="mb-3">
+                
+                                {{form.name.label(class="form-label")}}
+                                {{form.name(class="form-control")}}
+                
+                                {% if form.name.errors %}
+                
+                                    <ul class="errors">
+                                        {% for error in form.name.errors%}
+                                            <li class="alert text-danger">
+                                                {{error}}
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                {% endif %}
+                            </div>
+                
+                            <div class="mb-3">
+                                {{form.surname.label(class="form-label")}}
+                                {{form.surname(class="form-control")}}
+                
+                                {% if form.surname.errors %}
+                
+                                    <ul class="errors">
+                                        {% for error in form.surname.errors%}
+                                            <li class="alert text-danger">
+                                                {{error}}
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                {% endif %}
+                            </div>
+                
+                            <div class="mb-3">
+                
+                                {{form.email.label(class="form-label")}}
+                                {{form.email(class="form-control", type="email")}}
+                
+                                {% if form.email.errors %}
+                
+                                    <ul class="errors">
+                                        {% for error in form.email.errors%}
+                                            <li class="alert text-danger">
+                                                {{error}}
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                {% endif %}
+                            </div>
+                
+                            <div class="mb-3">
+                                {{form.klados.label(class="form-label")}}
+                                {{form.klados(class="form-control")}}
+                
+                                {% if form.klados.errors %}
+                
+                                    <ul class="errors">
+                                        {% for error in form.klados.errors%}
+                                            <li class="alert text-danger">
+                                                {{error}}
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                {% endif %}
+                            </div>              
+                
+                            <div class="mb-3">
+                
+                                {{form.telephone.label(class="form-label")}}
+                                {{form.telephone(class="form-control")}}
+                
+                                {% if form.telephone.errors %}
+                
+                                    <ul class="errors">
+                                        {% for error in form.telephone.errors%}
+                                            <li class="alert text-danger">
+                                                {{error}}
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                {% endif %}
+                            </div>
+                
+                            <div class="mb-3">
+                                {{ form.submit(id="modal-submit-btn", class="btn btn-primary") }}
+                            </div>
+                            
+                        </form>
+                        
+                      </div> -->
+
+                </div>
+              </div>
+            </div>
+            
+            {%endfor%}
+            
+          </tbody>
+        </table>     
+     </div>
+   </div>
+  </div>
+
+  <!-- <div class="card card-body bg-light">
+    <h3>Some info
+
+      <span class="float-end">Drago</span>
+
+    </h3>
+  </div>
+
+
+  <div class="d-flex justify-content-between">
+    <button class="btn btn-primary">
+      Cog
+    </button>
+    <button class="btn btn-primary">
+      Refresh
+    </button>
+  </div>
+</div> -->
+
+<!-- The modals for the New Employ button -->
+
+<!-- The Modal newmodal -->
+<div class="modal fade" id="newmodal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <h4 class="modal-title">Στοιχεία νέου υπαλλήλου</h4>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <!-- Modal body -->
+      <div class="modal-body">
+    <!--    <form action="{{url_for('manage_emp')}}" method="POST"> -->
+          <form action="{{url_for('newemployee')}}" method="POST">
+
+            {{ form.csrf_token() }}
+           
+            <div class="mb-3">
+                {{form.no_mhtroo.label(class="form-label")}}
+                {{form.no_mhtroo(class="form-control")}}
+
+                {% if form.no_mhtroo.errors %}
+                    <ul class="errors">
+                        {% for error in form.no_mhtroo.errors%}
+                            <li class="alert text-danger">
+                                {{error}}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+
+                {{form.name.label(class="form-label")}}
+                {{form.name(class="form-control")}}
+
+                {% if form.name.errors %}
+
+                    <ul class="errors">
+                        {% for error in form.name.errors%}
+                            <li class="alert text-danger">
+                                {{error}}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                {{form.surname.label(class="form-label")}}
+                {{form.surname(class="form-control")}}
+
+                {% if form.surname.errors %}
+
+                    <ul class="errors">
+                        {% for error in form.surname.errors%}
+                            <li class="alert text-danger">
+                                {{error}}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+
+                {{form.email.label(class="form-label")}}
+                {{form.email(class="form-control", type="email")}}
+
+                {% if form.email.errors %}
+
+                    <ul class="errors">
+                        {% for error in form.email.errors%}
+                            <li class="alert text-danger">
+                                {{error}}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+              {{form.category.label(class="form-label")}}
+              {{form.category(class="form-control")}}
+
+              {% if form.category.errors %}
+
+                  <ul class="errors">
+                      {% for error in form.category.errors%}
+                          <li class="alert text-danger">
+                              {{error}}
+                          </li>
+                      {% endfor %}
+                  </ul>
+              {% endif %}
+            </div> 
+
+            <div class="mb-3">
+                {{form.klados.label(class="form-label")}}
+                {{form.klados(class="form-control")}}
+
+                {% if form.klados.errors %}
+
+                    <ul class="errors">
+                        {% for error in form.klados.errors%}
+                            <li class="alert text-danger">
+                                {{error}}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>              
+
+            <div class="mb-3">
+
+                {{form.telephone.label(class="form-label")}}
+                {{form.telephone(class="form-control")}}
+
+                {% if form.telephone.errors %}
+
+                    <ul class="errors">
+                        {% for error in form.telephone.errors%}
+                            <li class="alert text-danger">
+                                {{error}}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                {{ form.submit(id="modal-submit-btn", class="btn btn-primary") }}
+            </div>
+            
+        </form>
+        
+      </div>
+
+     </div>
+  </div>
+</div>
+
+<!-- Just to push the footer down  -->
+<div style="height: 250px;">
+  <h3>
+
+    
+
+  </h3>
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+  var form = document.querySelector('#newmodal');
+  form.addEventListener('submit', function(event) {
+    if (!form.checkValidity()) {
+      event.preventDefault();
+    }
+  });
+</script>
+{% endblock %}

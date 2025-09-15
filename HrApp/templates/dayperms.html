@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block head %}
+<title>Ημερήσιες Απουσίες</title>
+{% endblock %}
+
+{% block heading_title %}
+<div class="mt-4 text-center">
+  <h1> Ημερήσιες απουσίες {{today.strftime("%d/%m/%Y")}}</h1>
+</div>
+{% endblock %}
+
+
+{% block body %}
+
+
+
+
+{% if abs_employees %}
+
+<div class="mt-5">
+    <table class="table table-condensed">
+        <thead>
+          <tr>
+            <th>Επώνυμο</th>
+            <th>Όνομα</th>
+            <th>Άδεια</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for firstname, lastname, _, from_date, until_date, number_of_days, adeia_name in abs_employees %}
+          <tr>
+            <td>{{ lastname }}</td>
+            <td> {{ firstname }}</td>
+            <td>{{ adeia_name }}</td>
+          </tr>   
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+    
+{% endif %}
+
+
+{% endblock %}

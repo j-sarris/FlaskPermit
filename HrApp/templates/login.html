@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block head %}
+<title>Σύνδεση</title>
+{% endblock %}
+
+{% block body %}
+
+<div class="container h-100"></div>
+<div class="row justify-content-sm-center h-100">
+    <div class="col-xxl-4 col-xl-5 col-lg-5 col-md-7 col-sm-9">
+        <div class="text-center my-5">
+            <img src="{{url_for('static', filename=('images/ntua_logo.png'))}}" alt="logo" width="110" height="110">
+        </div>
+
+        <div class="card shadow-lg">
+            <div class="card-body p-5">
+                <h3 class="fs-4 card-title fw-bold mb-4">Είσοδος χρήστη</h3>
+
+            <form action="#" method="POST" autocomplete="off">
+
+                {{ form.csrf_token() }}
+               
+                <div class="mb-3">
+                    {{form.username.label(class="form-label mb-2")}}
+                    {{form.username(class="form-control")}}
+
+                    {% if form.username.errors %}
+
+                        <ul class="errors">
+                            {% for error in form.username.errors%}
+                                <li class="alert text-danger">
+                                    {{error}}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+
+                    {{form.password.label(class="form-label")}}
+                    {{form.password(class="form-control", type="password")}}
+
+                    {% if form.password.errors %}
+
+                        <ul class="errors">
+                            {% for error in form.password.errors%}
+                                <li class="alert text-danger">
+                                    {{error}}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex align-items-center">
+                    <div class="form-check">
+                        {{ form.remember(class="form-check-input") }}
+                        {{ form.remember.label(class="form-label") }}
+                    </div>
+                    {{ form.submit(class="btn btn-outline-secondary ms-auto") }}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}

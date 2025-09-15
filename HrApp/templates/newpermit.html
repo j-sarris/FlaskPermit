@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block head %}
+<title>Νέα Άδεια</title>
+{% endblock %}
+
+{% block body %}
+
+<div class="container login-container"></div>
+    <div class="row">
+        <div class="col-md-6 login-form-1">
+            <h3>Νέα Άδεια</h3>
+
+            <form action="#" method="POST">
+
+                {{ form.csrf_token() }}
+               
+                <div class="mb-3">
+                    {{form.type_permit.label(class="form-label")}}
+                    {{form.type_permit(class="form-control")}}
+
+                    {% if form.type_permit.errors %}
+                        <ul class="errors">
+                            {% for error in form.type_permit.errors%}
+                                <li class="alert text-danger">
+                                    {{error}}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+
+                    {{form.num_days.label(class="form-label")}}
+                    {{form.num_days(class="form-control")}}
+
+                    {% if form.num_days.errors %}
+
+                        <ul class="errors">
+                            {% for error in form.num_days.errors%}
+                                <li class="alert text-danger">
+                                    {{error}}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.submit(class="btn btn-primary") }}
+                </div>
+                
+            </form>
+        </div>
+    </div>
+</div>
+
+
+
+{% endblock %}
